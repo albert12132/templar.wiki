@@ -1,0 +1,1 @@
+This wiki contains documentation for Templar, a static templating engine intended for Python programmers.
