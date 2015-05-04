@@ -13,6 +13,8 @@ You should now have access to two command-line utilities:
 
 # config.py
 
+*See [[Configuring Templar|Configuring Templar]] for more information about configuration*
+
 Choose a directory in which you will be publishing work using Templar (this can be any directory in your project structure). For example, suppose we want to publish in a directory called `<project>/blog/`.
 
 Create a `config.py` file with the following command:
@@ -45,7 +47,7 @@ configurations = {
 }
 ```
 
-This basic setup is enough to start using Templar, but you can customize each of the variables found in `config.py` (see [[Configuring Templar|Configuring Templar]]). `TEMPLATE_DIRS` is explained next; other customizations are described later.
+This basic setup is enough to start using Templar, but you can customize each of the variables found in `config.py`. `TEMPLATE_DIRS` is explained next; other customizations are described later.
 
 ## TEMPLATE_DIRS
 
