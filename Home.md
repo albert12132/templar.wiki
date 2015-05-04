@@ -9,15 +9,15 @@ Templar strives to achieve two core principles:
 
 # Features
 
-* Templating
+* [[Templating|Templates]]
     * Template inheritance
     * Embedded Python
-* Linking
+* [[Linking|Other features]]
     * Modularizing content
 * Custom patterns
-    * User-defined expansions of source files
-    * Customizable table of contents
-* Markdown
+    * [[User-defined expansions of source files|Substitutions]]
+    * [[Customizable table of contents|Other features]]
+* [[Markdown|Markdown]]
     * Standard Markdown syntax
     * Extended Markdown features
 
