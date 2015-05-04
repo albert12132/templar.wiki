@@ -4,7 +4,7 @@ The latest version of Templar can be installed through `pip`:
 
     pip install templar
 
-**Note***: Templar is currently supported only for Python3.3 and above.
+**Note**: Templar is currently supported only for Python3.3 and above.
 
 You should now have access to two command-line utilities:
 
@@ -45,7 +45,7 @@ configurations = {
 }
 ```
 
-This basic setup is enough to start using Templar, but you can customize each of the variables found in `config.py`. `TEMPLATE_DIRS` is explained next; other customizations are described later.
+This basic setup is enough to start using Templar, but you can customize each of the variables found in `config.py` (see [[Configuring Templar|Configuring Templar]]). `TEMPLATE_DIRS` is explained next; other customizations are described later.
 
 ## TEMPLATE_DIRS
 
@@ -70,6 +70,8 @@ Notice that each filepath in `TEMPLATE_DIRS` is assumed to have a `templates` di
 **Note**: The `FILEPATH` variable is not required, though it is helpful as a reference point for other directories that contain templates.
 
 # Basic Templating
+
+*See [[Templates|Templates]] for more information on templating*
 
 Continuing from our example above, suppose we are publishing content from the filepath `<project>/blog/`.
 
