@@ -9,75 +9,56 @@ The latest version of Templar can be installed through `pip`:
 You should now have access to two command-line utilities:
 
 * `templar`: the primary command for Templar. We'll go over the various options throughout this document.
-* `markdown`: a convenience command that is equivalent to `templar markdown`.
+* `markdown`: a convenience command that parses Markdown using Templar's Markdown parser.
 
-# config.py
+# Config file
 
-*See [[Configuring Templar|Configuring Templar]] for more information about configuration*
+*See [[Config API|Config API]] for more information about configuration*
 
-Choose a directory in which you will be publishing work using Templar (this can be any directory in your project structure). For example, suppose we want to publish in a directory called `<project>/blog/`.
+First, create a Python file that contains your Templar configurations. This config file is usually called `config.py`, but you can name it whatever you want as long as it has a `.py` extension. In our example, we'll name the config file `config.py` and place it in our current working directory:
 
-Create a `config.py` file with the following command:
+    vim config.py
 
-    cd <project>/blog
-    templar config
-
-Alternatively, you can create `config.py` without changing directories with
-
-    templar config <project>/blog
-
-This will create a file called `config.py` in `<project>/blog/` with the following (paraphrased) contents:
+Let's populate the file with the following content:
 
 ```
-FILEPATH = ...  # filepath of config.py
+from templar.api.config import ConfigBuilder
 
-configurations = {
-    'TEMPLATE_DIRS': [
-        FILEPATH,
-        # list of directories that contain a templates directory
-    ]
-
-    'VARIABLES': {
-        # variables used by templates
-    }
-
-    'SUBSTITUTIONS': [
-        # (regex, sub) pairs
-    ]
-}
+config = ConfigBuilder().build()
 ```
 
-This basic setup is enough to start using Templar, but you can customize each of the variables found in `config.py`. `TEMPLATE_DIRS` is explained next; other customizations are described later.
+* `config.py` can contain whatever you want. The only requirement is it must contain a variable called `config` (with a lower-case "c") that is assigned to a `Config` object.
+* To create a `Config`, you should use a `ConfigBuilder` to incrementally build your config (using the [builder pattern](https://en.wikipedia.org/wiki/Builder_pattern)).
 
-## TEMPLATE_DIRS
+For now, we'll create a `ConfigBuilder` and immediately build an empty `Config` by calling `.build()`. We'll populate the `ConfigBuilder` in later sections.
 
-Suppose we change `TEMPLATE_DIRS` to the following:
+## Adding template directories
+
+To add support for templating, we can tell Templar where it can find templates. Modify the `ConfigBuilder`:
 
 ```
-'TEMPLATE_DIRS': [
-    FILEPATH,
-    os.path.join(FILEPATH, 'food'),
-]
+config = ConfigBuilder().add_template_dirs(
+    os.path.join('blog', 'templates'),
+    os.path.join('blog', 'food', 'templates')
+).build()
 ```
 
-Continuing from our previous example, `FILEPATH` is `<project>/blog` (since that is where `config.py` is located). Templar will now look in two directories to find templates:
+Templar will now look in two directories to find templates (relative to the current working directory):
 
-1. `<project>/blog/templates/`
-2. `<project>/blog/food/templates/`
+1. `blog/templates/`
+2. `blog/food/templates/`
 
 Templates will be searched in that order.
 
-Notice that each filepath in `TEMPLATE_DIRS` is assumed to have a `templates` directory — this is where template files should be placed.
+You can call `add_template_dirs` as many times as you want; the arguments you give it will be appended to the end of a list of template directories.
 
-**Note**: The `FILEPATH` variable is not required, though it is helpful as a reference point for other directories that contain templates.
+# Writing content
 
-# Basic Templating
+Before we create a template, let's create some content. For our example, we'll write a recipe in Markdown:
 
-*See [[Templates|Templates]] for more information on templating*
+    vim blog/food/pumpkin-pie.md
 
-Continuing from our example above, suppose we are publishing content from the filepath `<project>/blog/`.
-
-First, create a content file anywhere — for example, we'll create a Markdown file called `pumpkin-pie.md`:
+with the following contents:
 
 ```
 ~ title: Pumpkin Pie
@@ -87,20 +68,24 @@ This is a recipe for making **pumpkin pie**.
 
 This file contains standard Markdown, except for the first line `~ title: ...`. This is a *variable declaration*, which has the following syntax:
 
-    ~ variable name: variable value
+    ~ variable: value
 
 Variables can be referenced from within templates (explained later) and are useful for storing metadata about the content. Some things to note:
 
-* `variable name` can contain any character that is not a newline and not a colon (`:`). This means variables can include spaces, hyphens, and underscores.
-* `variable value` can contain any character that is not a newline. This means values can include spaces, hyphens, underscores, and colons (the first colon in the line is used as the separator)
-* `variable value` will be taken as is (meaning it will not be parsed for Markdown)
+* `variable` must be a valid Python identifier, containing only alphanumeric characters and underscores (i.e. `[a-zA-Z0-9_]+`).
+* `value` can contain any character that is not a newline. This means values can include spaces, hyphens, underscores, and colons (the first colon in the line is used as the separator)
+* `value` will be taken as is (meaning it will not be parsed for Markdown)
 * The variable declaration must be on exactly one line
 
-Once we are done with the content file, let's create a directory called `templates`:
+# Basic templating
 
-   mkdir templates
+*See [[Templates|Templates]] for more information on templating*
 
-Add a sample template file called `recipe.html` to the templates directory:
+Once we are done with the Markdown file, let's create a template. Recall that, in our `config.py` file, we listed `blog/food/templates` as one of our template directories. Let's create the directory first:
+
+   mkdir -p blog/food/templates
+
+Now we can create a template file. Add a template file called `recipe.html` to the templates directory:
 
 ```
 <html>
@@ -109,12 +94,14 @@ Add a sample template file called `recipe.html` to the templates directory:
   </head>
   <body>
     <h1>{{ title }}</title>
-    <p>Published: <i>{{ datetime.now() }}</i></p>
+    <p>Author: Jane Smith</p>
 
     {{ :all }}
   </body>
 </html>
 ```
+
+Templar uses [Jinja2](http://jinja.pocoo.org/docs/dev/templates/) as its templating engine, so you can refer to Jinja's documentation for a full set of features.
 
 This template demonstrates three fundamental features:
 
