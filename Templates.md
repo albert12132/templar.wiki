@@ -1,22 +1,42 @@
-# Introduction
+# Templates
 
-Templates are stored in a directory called `templates`, which can be located anywhere as long as the parent directory is listed in the `TEMPLATE_DIRS` variable in `config.py`. The most basic "template" is simply a regular HTML file.
+Templar uses [Jinja2](http://jinja.pocoo.org/docs/dev/templates/) as its templating engine. You can take a look at the Jinja documentation for a full set of features.
 
-In addition, you can add *expressions* in the templates that the compiler will resolve. For example, the following template can be used to fill in contact information:
+Template files can be stored anywhere. You can specify which directories contain templates in the config file:
 
 ```
-<ul>
-  <li>Name: {{ name }}</li>
-  <li>Age: {{ age }}</li>
-  <li>Occupation: {{ job }}</li>
-</ul>
+config = ConfigBuilder().add_template_dirs(
+    ...  # Paths to template directories.
+).build()
 ```
 
-Expressions are denoted by two sets of curly braces, such as `{{ name }}` or `{{ age }}`. The expression within the curly braces can be one of the following:
+In addition to Jinja's features, Templar also has a couple of its own template features:
 
-* A **variable** defined either within a Markdown source file or `config.py`. These "variable" names are more flexible than Python variable names, as they can include spaces and hyphens (the only restriction is they cannot contain newlines or colons).
-* A **Python expression**. Any valid Python *expression* (not statements) can be used — the `str` of the final value will be used in place of the `{{ ... }}`. For example, `{{ ', '.join(authors) }}` would create a string from a list of authors. **Note**: `{{ ... }}` expressions will always be treated as variables first; if no such variable exists, before Templar will evaluate the expression as a Python expression instead.
-* A block defined within a Markdown source file.
+* A **variable** can either be defined in a source file (see "Variables in source files" below) or a config file (see [[Config API|Config API]]). These variable names must be valid Python identifiers (required by Jinja).
+* A **block** that is defined within a source file can be accessed from a dictionary called `blocks`. All blocks defined in the source file (excluding blocks that are linked from other files) can be found in `blocks`. See "Blocks in source files" below.
+
+## Variables in source files
+
+Variables can be defined in source files. Suppose we have a file with the following content:
+
+```
+~ title: Pumpkin Pie
+
+This is a recipe for making **pumpkin pie**.
+```
+
+The first line (`~ title: ...`) is a *variable declaration*, which has the following syntax:
+
+    ~ variable: value
+
+Variables can be referenced from within templates and are useful for storing metadata about the content. Some things to note:
+
+* `variable` must be a valid Python identifier, containing only alphanumeric characters and underscores (i.e. `[a-zA-Z0-9_]+`).
+* `value` can contain any character that is not a newline. This means values can include spaces, hyphens, underscores, and colons (the first colon in the line is used as the separator)
+* `value` will be taken as is (meaning it will not be parsed for Markdown)
+* The variable declaration must be on exactly one line
+
+## Blocks in source files
 
 For source-file blocks, suppose a source file has the following block:
 
@@ -32,49 +52,7 @@ The block `example` can then be used in an expression like so:
 <body>
   <p>Some HTML here</p>
 
-  {{ :example }}
+  {{ blocks['example'] }}
 
 </body>
 ```
-
-Notice the colon that precedes the block name.
-
-## Template Inheritance
-
-Templar also supports template inheritance. A "child" template can specify which "parent" template to inherit by including the following on the *very first line of the child template*:
-
-    <% extends parent.html %>
-
-In the "parent" template, you can define labels that "child" templates can fill. Suppose the following content is found in `parent.html`:
-
-```
-<div id='nav-bar'>
-  <h3>Title</h3>
-
-  {% block nav-bar %}
-</div>
-```
-
-The `{% block nav-bar %}` tag allows child templates to "override" parent labels. Suppose the following content is found in `child.html`:
-
-```
-<% extends parent.html %>
-
-<% block nav-bar %>
-<h3>Some other stuff</h3>
-<h3>Some more stuff</h3>
-<% block nav-bar %>
-```
-
-The result of compiling `child.html` will look like this:
-
-```
-<div id='nav-bar'>
-  <h3>Title</h3>
-
-  <h3>Some other stuff</h3>
-  <h3>Some more stuff</h3>
-</div>
-```
-
-If a child template chooses not to inherit a tag, that tag will simply be removed from the final document.
