@@ -3,7 +3,13 @@
 The `templar.api.publish` module defines a single function called `publish` that effectively does the same thing as the command-line interface:
 
 ```
-def publish(config, source=None, template=None, destination=None, jinja_env=None, no_write=False):
+def publish(
+        config,
+        source=None,
+        template=None,
+        destination=None,
+        jinja_env=None,
+        no_write=False):
 ```
 
 Given a config, performs an end-to-end publishing pipeline and returns the result:
