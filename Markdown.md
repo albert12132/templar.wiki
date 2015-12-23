@@ -3,21 +3,6 @@ Templar uses a specially-built parser to process Markdown. In addition to the [o
   [Markdown Extra]: https://michelf.ca/projects/php-markdown/extra/
   [Markdown]: http://daringfireball.net/projects/markdown/syntax
 
-# Metadata
-One unconventional feature of Templar's Markdown parser is the *metadata* syntax, also referred to as *variable* syntax:
-
-```
-~ title: Example
-
-Some content
-```
-```
-<p>Some content</p>
-```
-The line that says `~ title: Example` is the metadata declaration. This line declares a variable called `title` whose value is `Example`. Metadata is not accessible from within a Markdown document, but it is available to Templar's template compiler.
-
-Metadata can be defined anywhere within the Markdown document. All metadata is stripped from the final document.
-
 # Headers
 
 Markdown supports two styles of headers: atx headers and Setext headers.
