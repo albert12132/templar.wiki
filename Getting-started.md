@@ -52,6 +52,24 @@ Templates will be searched in that order.
 
 You can call `add_template_dirs` as many times as you want; the arguments you give it will be appended to the end of a list of template directories.
 
+## Adding compiler rules
+
+Suppose we decide we want to write our content in Markdown. We can tell Templar to convert all Markdown files into HTML by modifying our `ConfigBuilder`:
+
+```
+from templar.api.rules.compiler_rules import MarkdownToHtmlRule
+
+config = ConfigBuilder().add_template_dirs(
+    os.path.join('blog', 'templates'),
+    os.path.join('blog', 'food', 'templates')
+).append_compiler_rules(
+    MarkdownToHtmlRule()
+).build()
+```
+
+The `MarkdownToHtmlRule` tells Templar: "If the source file ends in '.md' and the destination file ends in '.html', convert the source content from Markdown into HTML."
+
+`MarkdownToHtmlRule` uses Templar's built-in Markdown parser, but you can create your own compiler rule to use a different Markdown parser (or a different parser altogether, like for ReST, LaTeX, etc.).  See [[Config API|Config API]] for more details.
 # Writing content
 
 Before we create a template, let's create some content. For our example, we'll write a recipe in Markdown:
@@ -96,32 +114,32 @@ Now we can create a template file. Add a template file called `recipe.html` to t
     <h1>{{ title }}</title>
     <p>Author: Jane Smith</p>
 
-    {{ :all }}
+    {{ blocks['all'] }}
   </body>
 </html>
 ```
 
 Templar uses [Jinja2](http://jinja.pocoo.org/docs/dev/templates/) as its templating engine, so you can refer to Jinja's documentation for a full set of features.
 
-This template demonstrates three fundamental features:
+However, this template demonstrates two Templar-specific features:
 
-* **Variables** (`{{ title }}`): variables can be defined in either the content file (as seen above in `example.md`) or in `config.py` (explained later). Variables can be reused (e.g. multiple references to `title`).
-* **Python expressions** (`{{ datetime.now() }}`): any valid Python *expression* can be used — the `str` of the final value will be used in place of the `{{ ... }}`. For example, `datetime.now()` will evaluate to the current time (`datetime` is not imported automatically by Templar, so you will need to import it in `config.py`)
-* **Blocks** (`{{ :all }}`): a **block** is a section of the content file (see the section on Blocks below). All block expressions in templates start with a colon (`:`).
+* **Variables** (`{{ title }}`): variables can be defined in either the content file (as seen above in `pumpkin-pie.md`) or in the config file (see [[Config API|Config API]] for details).
+* **Blocks** (`{{ blocks['all'] }}`): a **block** is a section of the content file. Blocks defined in source content can be accessed in templates by referencing a dictionary called `blocks`.
 
-    Templar reserves the special block name `:all` to mean the entire content file. In this case, we are replacing `{{ :all }}` with all of the contents of our file.
+    Templar reserves the special block name "all" to mean the entire content file. In this case, we are replacing `{{ blocks['all'] }}` with all of the contents of `pumpkin-pie.md` file.
+
+# Publishing content
 
 To publish the content, use the following command:
 
-    templar compile recipe.html -s pumpkin-pie.md -m -d result.html
+    templar -c config.py -s pumpkin-pie.md -t recipe.html -d result.html
 
-* `compile` tells Templar to compile a template
-* `template.html` is the template that we are using
-* `-s pumpkin-pie.md` specifies the source content. This flag is optional (Templar allows templating without use of a source file; this is useful if you still want to take advantage of Templar's template inheritance)
-* `-m` tells Templar to convert the contents of `pumpkin-pie.md` from Markdown into HTML before templating occurs
-* `-d result.html` tells Templar to write the result to a file called `result.html`. This option is optional — if omitted, Templar will print the result of templating to standard out.
+* `-c config.py` tells Templar our config file is `config.py`. *Note*: if your config file is called `config.py` and is in the current working directory, you can omit this part.
+* `-s pumpkin-pie.md` specifies the source content. This flag is optional (Templar allows templating without use of a source file; this is useful if you still want to take advantage of template inheritance for static pages).
+* `-t template.html` is the template that we are using. This flag is also optional (if no template is specified, the result will just be the contents of the file, after all `Rule`s have been applied to it).
+* `-d result.html` tells Templar to write the result to a file called `result.html`. This option is optional —- if omitted, Templar will print the result to stdout.
 
-That's it! There should now be a file in `<project>/blog/` called `result.html` that contains the following:
+That's it! There should now be a file in the current working directory called `result.html` that contains the following:
 
 ```
 <html>
@@ -130,23 +148,9 @@ That's it! There should now be a file in `<project>/blog/` called `result.html` 
   </head>
   <body>
     <h1>Pumpkin Pie</title>
-    <p>Published: <i>2014-06-08</i></p>
+    <p>Author: Jane Smith</p>
 
     <p>This is a recipe for making <strong>pumpkin pie</strong>.</p>
   </body>
 </html>
-```
-
-Notice that all `{{ ... }}` expressions have been replaced accordingly (the `{{ datetime.now() }}` expression will be different depending on when you publish.
-
-Our final directory structure looks like this:
-
-```
-<project>/
-    blog/
-        templates/
-            recipe.html
-        config.py
-        pumpkin-pie.md
-        result.html
 ```
