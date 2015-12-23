@@ -36,6 +36,8 @@ Variables can be referenced from within templates and are useful for storing met
 * `value` will be taken as is (meaning it will not be parsed for Markdown)
 * The variable declaration must be on exactly one line
 
+Variables can be defined anywhere in a source file. All variable declarations will be stripped from the source before any `Rule`s are applied.
+
 ## Blocks in source files
 
 For source-file blocks, suppose a source file has the following block:
