@@ -12,7 +12,7 @@ Templar is an end-to-end content publisher that is designed around two core prin
 * [[Templating|Templates]]
     * Templating with [Jinja2](http://jinja.pocoo.org/docs/dev/templates/)
     * Access to source file content and variables
-* [[Linking|Other features]]
+* [[Linking|Blocks]]
     * Modularizing content
 * Custom patterns
     * [[User-defined expansions of source file content|Substitutions]]
