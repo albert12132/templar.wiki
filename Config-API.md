@@ -14,6 +14,7 @@ Here's an example of how to build a config:
 
 ```
 from templar.api.config import ConfigBuilder
+from templar.api.rules.compiler_rules import MarkdownToHtml
 
 config = ConfigBuilder().add_template_dirs(
     'blog/templates',
