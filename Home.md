@@ -15,8 +15,8 @@ Templar is an end-to-end content publisher that is designed around two core prin
 * [[Linking|Blocks]]
     * Modularizing content
 * Custom patterns
-    * [[User-defined expansions of source file content|Substitutions]]
-    * [[Customizable table of contents|Other features]]
+    * [[User-defined expansions of source file content|Rules]]
+    * [[Customizable table of contents|Rules]]
 * [[Markdown|Markdown]]
     * Standard Markdown syntax
     * Extended Markdown features
