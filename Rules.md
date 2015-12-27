@@ -29,6 +29,9 @@ These rules are represented by a Python class called `Rule`, found in `templar.a
 Example usage:
 
 ```
+from templar.api.rules.core import SubstitutionRule
+from templar.api.config import ConfigBuilder
+
 class UpperCaseRule(SubstitutionRule):
     pattern = r'(\w+)'
     def substitute(self, match):
