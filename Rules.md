@@ -32,15 +32,85 @@ Example usage:
 from templar.api.rules.core import SubstitutionRule
 from templar.api.config import ConfigBuilder
 
-class UpperCaseRule(SubstitutionRule):
+class PigLatinRule(SubstitutionRule):
     pattern = r'(\w+)'
     def substitute(self, match):
-        return match.group(1).upper()
+        word = match.group(1)
+        first, rest = word[0], word[1:]
+        return rest + first + 'ay'
 
 config = ConfigBuilder().append_postprocess_rules(
-    UpperCaseRule('\.md', '\.html')
+    PigLatinRule('\.md', '\.html')
 ).build()
 ```
 
 ## templar.api.rules.core.VariableRule
 
+A `VariableRule` is a special type of `Rule` whose `apply` method takes a string of content and **outputs a dictionary of Jinja variables**. As with `SubstitutionRule`, `VariableRule` is an abstract class.
+
+* `VariableRule(src=None, dst=None)`: the constructor is inherited from the Rule class.
+* `extract(content)`: a method that takes a string of content and returns a dictionary mapping variables (strings) to values (objects). These variables will be added to the dictionary of variables defined in your `Config` object. **Subclasses must override this class variable.**
+
+    **Note**: if `extract`'s dictionary contains a variable that already exists in the `Config` object, the value will be replaced with the value in `extract`'s dictionary.
+* `applies(source_path, destination_path)`: inherited from the Rule class.
+* `apply(content)`: a wrapper around `extract` that performs validation.
+
+Example usage:
+
+```
+from templar.api.rules.core import VariableRule
+from templar.api.config import ConfigBuilder
+
+class LineCountRule(VariableRule):
+    def extract(self, content):
+        line_count = content.count('\n') + 1
+        return {'line_count': line_count}
+
+config = ConfigBuilder().append_postprocess_rules(
+    LineCountRule()
+).build()
+```
+
+**Note**: only subclasses of `VariableRule` can have an `apply` method that returns a non-string.
+
+# Compiler rules
+
+A compiler rule is intended to transform content that is written in some language (e.g. Markdown) and transform it into another language (e.g HTML, LaTeX). These can be added to `Config`s with the method `add_compiler_rules(*rules)`.
+
+Technically, a compiler rule is just a `Rule` object (or one of its subclasses); there's nothing that differentiates it from a preprocessing rule or a postprocessing rule. Rules are split into preprocess, compiler, and postprocess to allow users to categorize and order rules.
+
+## templar.api.rules.compiler_rules.MarkdownToHtmlRule
+
+The `MarkdownToHtml` rule compiles content written in [[Markdown|Markdown]] into HTML.
+
+* `MarkdownToHtmlRule(src='.md', dst='.html')`: the constructor defaults the source to match any file with extension `.md` and the destination to match any file with extension '.html'.
+* `applies(source_path, destination_path)`: inherited from the Rule class.
+* `apply(content)`: applies Templar's built-in [[Markdown parser|Markdown]].
+
+**Note**: Templar's Markdown parser isn't fully compliant with [Github-flavored Markdown](https://help.github.com/articles/github-flavored-markdown/).
+
+Example usage:
+
+```
+from templar.api.rules.compiler_rules import MarkdownToHtmlRule
+from templar.api.config import ConfigBuilder
+
+config = ConfigBuilder().append_compiler_rules(
+    MarkdownToHtmlRule()
+).build()
+```
+
+## Creating your own compiler rules
+
+If you would like to use another Markdown parser, or you would like to compile to-and-from other languages, you can create your own compiler rule:
+
+```
+class RestToHtmlRule(Rule):
+    def __init__(self, src=r'\.rst', dst=r'\.html'):
+        super().__init__(src, dst)
+
+    def apply(self, content):
+        
+```
+
+# Table of contents
