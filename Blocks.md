@@ -2,7 +2,7 @@
 
 Templar supports linking different source files together by using a special `include` tag:
 
-```
+```md
 <!--- documentA.md -->
 
 This is content in documentA.
@@ -12,7 +12,7 @@ This is content in documentA.
 The text in the line above was content from documentB
 ```
 
-```
+```md
 <!--- documentB.md -->
 
 This is content in documentB.
@@ -24,7 +24,7 @@ From the command line, you can render `documentA.md`:
 
 This will create a file called `result.html` with the following contents:
 
-```
+```md
 This is content in documentA.
 
 This is content in documentB.
@@ -36,7 +36,7 @@ The text in the line above was content from documentB
 
 You can also include a subsection of another file. To do this, you can define **blocks** in the included file. A block is a section of your source file and can be declared with the following syntax:
 
-```
+```md
 <block name-of-block>
 content
 here
@@ -54,7 +54,7 @@ here
 
 Once you have defined blocks, you can include them in other files with the `include` tag. Before, when we included the entire file, we simply added the path to the file. To include a specific block in the file, append `:name-of-block` to the end of the filepath:
 
-```
+```md
 <!--- documentA.md -->
 
 This is content in documentA.
@@ -64,7 +64,7 @@ This is content in documentA.
 The text in the line above was content from documentB
 ```
 
-```
+```md
 <!--- documentB.md -->
 
 <block my-block>
@@ -76,7 +76,7 @@ This content won't be included, since it is outside of 'my-block'.
 
 Notice that we only include the block `my-block` from `documentB.md`. The rendered result will contain:
 
-```
+```md
 This is content in documentA.
 
 This is content in documentB.
@@ -88,7 +88,7 @@ The text in the line above was content from documentB
 
 In addition to using blocks to link source files, you can reference source file content with blocks in Jinja. Templar creates a variable called `blocks` that maps block names to block content:
 
-```
+```jinja
 <!-- template.html -->
 
 {{ blocks['my-block'] }}
@@ -116,7 +116,7 @@ This is effectively the same as just including the file itself:
 
 As a result, the 'all' block is redundant in source files. However, you can use the 'all' block in [[Jinja templates|Templates]] to access the entire contents of that source file.
 
-```
+```jinja
 <!-- template.html -->
 
 {{ blocks['all'] }}
