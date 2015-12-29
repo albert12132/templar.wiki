@@ -21,7 +21,7 @@ First, create a Python file that contains your Templar configurations. This conf
 
 Let's populate the file with the following content:
 
-```
+```python
 from templar.api.config import ConfigBuilder
 
 config = ConfigBuilder().build()
@@ -36,7 +36,9 @@ For now, we'll create a `ConfigBuilder` and immediately build an empty `Config` 
 
 To add support for templating, we can tell Templar where it can find templates. Modify the `ConfigBuilder`:
 
-```
+```python
+from templar.api.config import ConfigBuilder
+
 config = ConfigBuilder().add_template_dirs(
     os.path.join('blog', 'templates'),
     os.path.join('blog', 'food', 'templates')
@@ -56,7 +58,8 @@ You can call `add_template_dirs` as many times as you want; the arguments you gi
 
 Suppose we decide we want to write our content in Markdown. We can tell Templar to convert all Markdown files into HTML by modifying our `ConfigBuilder`:
 
-```
+```python
+from templar.api.config import ConfigBuilder
 from templar.api.rules.compiler_rules import MarkdownToHtmlRule
 
 config = ConfigBuilder().add_template_dirs(
@@ -78,7 +81,7 @@ Before we create a template, let's create some content. For our example, we'll w
 
 with the following contents:
 
-```
+```md
 ~ title: Pumpkin Pie
 
 This is a recipe for making **pumpkin pie**.
@@ -105,7 +108,7 @@ Once we are done with the Markdown file, let's create a template. Recall that, i
 
 Now we can create a template file. Add a template file called `recipe.html` to the templates directory:
 
-```
+```jinja
 <html>
   <head>
     <title>{{ title }}</title>
@@ -141,7 +144,7 @@ To publish the content, use the following command:
 
 That's it! There should now be a file in the current working directory called `result.html` that contains the following:
 
-```
+```html
 <html>
   <head>
     <title>Pumpkin Pie</title>
