@@ -12,7 +12,7 @@ There is technically nothing different about the `Rule`s contained in `preproces
 
 Here's an example of how to build a config:
 
-```
+```python
 from templar.api.config import ConfigBuilder
 from templar.api.rules.compiler_rules import MarkdownToHtml
 
@@ -74,7 +74,7 @@ You also convert from a `Config` to ` ConfigBuilder` with the `to_builder` metho
 
 This is useful if you want to have a base `Config` that stores commonly used configuration options:
 
-```
+```python
 # In base_config.py
 from templar.api.config import ConfigBuilder
 from templar.api.rules.compiler_rules import MarkdownToHtml
@@ -83,7 +83,8 @@ config = ConfigBuilder().append_compiler_rules(
     MarkdownToHtml()
 ).build()
 ```
-```
+
+```python
 # In blog/config.py
 from base_config import config as base_config
 
