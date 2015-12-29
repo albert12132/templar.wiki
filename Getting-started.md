@@ -72,7 +72,7 @@ config = ConfigBuilder().add_template_dirs(
 
 The `MarkdownToHtmlRule` tells Templar: "If the source file ends in '.md' and the destination file ends in '.html', convert the source content from Markdown into HTML."
 
-`MarkdownToHtmlRule` uses Templar's built-in Markdown parser, but you can create your own compiler rule to use a different Markdown parser (or a different parser altogether, like for ReST, LaTeX, etc.).  See [[Config API|Config API]] for more details.
+`MarkdownToHtmlRule` uses Templar's built-in Markdown parser, but you can create your own compiler rule to use a different Markdown parser (or a different parser altogether, like for ReST, LaTeX, etc.).  See [[Rules|Rules]] for more details.
 # Writing content
 
 Before we create a template, let's create some content. For our example, we'll write a recipe in Markdown:
