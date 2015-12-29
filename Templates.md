@@ -4,7 +4,7 @@ Templar uses [Jinja2](http://jinja.pocoo.org/docs/dev/templates/) as its templat
 
 Template files can be stored anywhere. You can specify which directories contain templates in the config file:
 
-```
+```python
 config = ConfigBuilder().add_template_dirs(
     ...  # Paths to template directories.
 ).build()
@@ -19,7 +19,7 @@ In addition to Jinja's features, Templar also has a couple of its own template f
 
 Variables can be defined in source files. Suppose we have a file with the following content:
 
-```
+```md
 ~ title: Pumpkin Pie
 
 This is a recipe for making **pumpkin pie**.
@@ -50,7 +50,7 @@ Some Markdown here.
 
 The block `example` can then be used in an expression like so:
 
-```
+```jinja
 <body>
   <p>Some HTML here</p>
 
