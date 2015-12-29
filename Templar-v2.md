@@ -8,7 +8,7 @@ Templar began as a collection of several stand-alone scripts that each handled d
 
 v1 supported different use cases with different subcommands (`templar markdown`, `templar link`, `templar compile`) with admittedly confusing positional and optional arguments. v2 combines all functionality into a single command called `templar`:
 
-```
+```bash
 # Markdown parsing
 templar -c directory/of/config/ markdown -s source.md -d destination.html  # v1
 templar -c directory/of/config/file.py -s source.md -d destination.html    # v2
@@ -39,7 +39,7 @@ In v1, config files had to be named `config.py`. In v2, you can call config file
 
 Templar v2 uses a structured `Config` object instead of dictionary:
 
-```
+```python
 # v1 config file
 regex = r'(\w*)'
 def sub_function(match):
@@ -62,7 +62,7 @@ configurations = {
 }
 ```
 
-```
+```python
 # v2 config file 
 class UpperCaseRule(SubstitutionRule):
     pattern = r'(\w*)'
@@ -97,7 +97,7 @@ config = ConfigBuilder().add_template_dirs(
 
 In v1, a "substitution" was defined as a tuple of `(regex, substitution_function, *conditions)`. In v2, a substitution is defined as a `SubstitutionRule` object (this allows namespacing of substitutions and hopefully avoids clutter in a config file). To create a user-defined substitution, create a subclass of `SubstitutionRule` and implement the `pattern` class variable and the `substitute` method.
 
-```
+```python
 # v1 substitution
 regex = r'(\w*)'
 def sub_function(match):
@@ -110,7 +110,7 @@ configurations = {
 }
 ```
 
-```
+```python
 # v2 substitution
 class UpperCaseRule(SubstitutionRule):
     pattern = r'(\w*)'
@@ -160,7 +160,7 @@ While template blocks in Jinja must be valid Python identifiers, blocks **define
 
 In a Jinja template, blocks defined in the source are all placed in a dictionary called `blocks`:
 
-```
+```jinja
 {{ blocks['my block'] }}
 {{ blocks['my-block'] }}
 ```
