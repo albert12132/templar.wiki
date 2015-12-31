@@ -6,9 +6,15 @@ Template files can be stored anywhere. You can specify which directories contain
 
 ```python
 config = ConfigBuilder().add_template_dirs(
-    ...  # Paths to template directories.
+    'path/to/templates'
 ).build()
 ```
+
+When looking for templates, Jinja will look for files relative to the directories specified in `template_dirs`. For example,
+
+    templar -s source.md -t template.html
+
+will look for the file `path/to/templates/template.html`.
 
 In addition to Jinja's features, Templar also has a couple of its own template features:
 
