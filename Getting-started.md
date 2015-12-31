@@ -114,7 +114,7 @@ Now we can create a template file. Add a template file called `recipe.html` to t
     <title>{{ title }}</title>
   </head>
   <body>
-    <h1>{{ title }}</title>
+    <h1>{{ title }}</h1>
     <p>Author: Jane Smith</p>
 
     {{ blocks['all'] }}
@@ -150,7 +150,7 @@ That's it! There should now be a file in the current working directory called `r
     <title>Pumpkin Pie</title>
   </head>
   <body>
-    <h1>Pumpkin Pie</title>
+    <h1>Pumpkin Pie</h1>
     <p>Author: Jane Smith</p>
 
     <p>This is a recipe for making <strong>pumpkin pie</strong>.</p>
